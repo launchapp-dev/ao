@@ -6,7 +6,7 @@ set -euo pipefail
 
 REPO="launchapp-dev/ao"
 INSTALL_DIR="${AO_INSTALL_DIR:-${HOME}/.local/bin}"
-BINARIES=(animus ao agent-runner llm-cli-wrapper ao-oai-runner ao-workflow-runner)
+BINARIES=(animus agent-runner llm-cli-wrapper ao-oai-runner ao-workflow-runner)
 
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn()  { printf '\033[1;33mwarn:\033[0m %s\n' "$*"; }
@@ -102,10 +102,15 @@ main() {
     fi
   done
 
+  # Create 'ao' as a symlink to 'animus' for backwards compatibility
+  rm -f "${INSTALL_DIR}/ao"
+  ln -s "${INSTALL_DIR}/animus" "${INSTALL_DIR}/ao"
+
   info "Installed to ${INSTALL_DIR}:"
   for bin in "${BINARIES[@]}"; do
     printf '  %s\n' "${INSTALL_DIR}/${bin}"
   done
+  printf '  %s → %s (symlink)\n' "${INSTALL_DIR}/ao" "animus"
 
   if ! echo "${PATH}" | tr ':' '\n' | grep -qxF "${INSTALL_DIR}"; then
     warn "${INSTALL_DIR} is not in your PATH"
